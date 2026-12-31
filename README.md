@@ -41,3 +41,10 @@ their email in member management. Everything works without it.
 
 Run `npm run build` and host the `dist` folder. The host must serve `index.html`
 for unknown paths, otherwise links such as `/schedule/<token>` return 404.
+
+The app is deployed on Vercel as `agtg-ministry-scheduling`:
+https://agtg-ministry-scheduling.vercel.app. `vercel.json` handles the
+`index.html` fallback. `VITE_API_URL` and `VITE_RECAPTCHA_SITE_KEY` are set in
+the Vercel project and are baked in at build time, so redeploy after changing
+them. For Google sign-in, add the Vercel address to the OAuth client's
+"Authorized JavaScript origins".

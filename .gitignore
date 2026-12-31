@@ -26,3 +26,4 @@ dist-ssr
 *.sw?
 /template
 tsconfig.app.tsbuildinfo*.tsbuildinfo
+.vercel
