@@ -1,9 +1,12 @@
 import type { CalendarOptions } from '@fullcalendar/core'
 import FullCalendar from '@fullcalendar/react'
 import { useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { errorMessages } from '../api'
 import { formatFullDate } from '../dates'
+import { download, downloadCsv, exportFileName } from '../exportCalendar'
 import type { Assignment, Ministry, UnavailableMember } from '../types'
+import ScheduleSheet from './ScheduleSheet'
 import { ErrorBox } from './ui'
 
 const COLORS = [
@@ -56,6 +59,8 @@ interface Props {
   ministries: Ministry[]
   options: CalendarOptions
   unavailable: UnavailableMember[]
+  /** The filters in use, named on printed and saved schedules. */
+  caption?: string
   /** Leave out to make the calendar read-only. */
   onRemove?: (assignment: Assignment) => Promise<void>
 }
@@ -65,12 +70,40 @@ export default function AssignmentCalendar({
   ministries,
   options,
   unavailable,
+  caption,
   onRemove,
 }: Props) {
   const [selectedKey, setSelectedKey] = useState('')
   const [isRemoving, setIsRemoving] = useState(false)
   const [errors, setErrors] = useState<string[]>([])
+  const [isSaving, setIsSaving] = useState(false)
+  const [saveErrors, setSaveErrors] = useState<string[]>([])
   const dialog = useRef<HTMLDialogElement>(null)
+  const calendar = useRef<FullCalendar>(null)
+  const sheet = useRef<HTMLDivElement>(null)
+
+  const title = () => calendar.current!.getApi().view.title
+
+  const saveImage = async () => {
+    setSaveErrors([])
+    // The sheet is only laid out while saving, so it must be there first.
+    flushSync(() => setIsSaving(true))
+    try {
+      const { toPng } = await import('html-to-image')
+      const url = await toPng(sheet.current!, {
+        backgroundColor: '#ffffff',
+        pixelRatio: 2,
+      })
+      download(exportFileName(title(), 'png'), url)
+    } catch {
+      setSaveErrors(["The image couldn't be saved. Try printing instead."])
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  const exportCsv = () =>
+    downloadCsv(exportFileName(title(), 'csv'), assignments)
 
   const groups = useMemo(() => groupByMinistry(assignments), [assignments])
   const selected = groups.find(({ key }) => key === selectedKey)
@@ -132,8 +165,53 @@ export default function AssignmentCalendar({
 
   return (
     <>
-      <div className="card p-2 sm:p-5">
+      <div className="flex flex-wrap justify-end gap-2 print:hidden">
+        <button
+          type="button"
+          className="btn-secondary !py-2"
+          onClick={() => window.print()}
+        >
+          Print
+        </button>
+        <button
+          type="button"
+          className="btn-secondary !py-2"
+          disabled={isSaving}
+          onClick={saveImage}
+        >
+          {isSaving ? 'Saving…' : 'Save image'}
+        </button>
+        <button
+          type="button"
+          className="btn-secondary !py-2"
+          disabled={assignments.length === 0}
+          onClick={exportCsv}
+        >
+          Export CSV
+        </button>
+      </div>
+      <ErrorBox messages={saveErrors} />
+      {/* Hidden on screen. Shown on paper, or off-screen while saving. */}
+      <div
+        className={
+          isSaving ? 'fixed left-[-200rem] top-0' : 'hidden print:block'
+        }
+      >
+        <div
+          ref={sheet}
+          className={isSaving ? 'w-[70rem] bg-white p-6' : undefined}
+        >
+          <ScheduleSheet
+            assignments={assignments}
+            ministries={ministries}
+            unavailable={unavailable}
+            caption={caption}
+          />
+        </div>
+      </div>
+      <div className="card p-2 sm:p-5 print:hidden">
         <FullCalendar
+          ref={calendar}
           height="auto"
           eventOrder="order"
           eventOrderStrict

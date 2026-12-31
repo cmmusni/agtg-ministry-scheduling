@@ -18,7 +18,7 @@ export default function AdminLayout() {
   const isAllowed = canManageMinistries(profile)
   return (
     <>
-      <header className="border-b border-slate-200 bg-white">
+      <header className="border-b border-slate-200 bg-white print:hidden">
         <div className="page flex flex-wrap items-center gap-x-4 gap-y-1 py-2">
           <img src={logo} alt="All Glory to God Church" className="h-10 sm:h-11" />
           {isAllowed && (

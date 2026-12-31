@@ -8,6 +8,7 @@ import AssignmentCalendar from '../components/AssignmentCalendar'
 import AssignmentFilters from '../components/AssignmentFilters'
 import { ErrorBox } from '../components/ui'
 import { dayBefore, formatDay } from '../dates'
+import { filterCaption } from '../exportCalendar'
 import { isPhone } from '../media'
 import type {
   Assignment,
@@ -106,7 +107,7 @@ export default function Calendar() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="flex flex-wrap items-end gap-3 print:hidden">
         <h1 className="mr-auto text-xl font-semibold">Assignments</h1>
         <AssignmentFilters
           ministries={ministries}
@@ -119,7 +120,7 @@ export default function Calendar() {
       </div>
       <ErrorBox messages={errors} />
       {needsReplacement.length > 0 && (
-        <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 print:hidden">
           <p className="font-medium">Replacements needed</p>
           <ul className="mt-1 list-disc pl-5">
             {needsReplacement.map(({ id, member, ministry, date }) => (
@@ -136,6 +137,7 @@ export default function Calendar() {
         ministries={ministries}
         options={options}
         unavailable={unavailable}
+        caption={filterCaption(ministries, services, ministryId, serviceId)}
         onRemove={remove}
       />
     </div>

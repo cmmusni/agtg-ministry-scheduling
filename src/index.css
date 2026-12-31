@@ -68,6 +68,11 @@
 .fc .fc-popover .fc-daygrid-event {
   white-space: normal;
 }
+@media print {
+  body {
+    background: white;
+  }
+}
 /* Assignments have no start time, so hide the "all-day" column. */
 .fc .fc-list-event-time {
   display: none;

@@ -13,6 +13,10 @@ Frontend for assigning church members to ministries. It uses the
 Only owners, or users with admin access to the "Ministry Management" menu, can
 use the admin pages.
 
+Every calendar has **Print**, **Save image** and **Export CSV** buttons. Print
+and image give a table of ministries by date for the dates and filters on
+screen; the CSV has one row per assignment.
+
 ## Run locally
 
 Start the backend and apply its migrations first, then:

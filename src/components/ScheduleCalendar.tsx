@@ -3,6 +3,7 @@ import dayGridPlugin from '@fullcalendar/daygrid'
 import listPlugin from '@fullcalendar/list'
 import { ReactNode, useEffect, useMemo, useState } from 'react'
 import { api, errorMessages } from '../api'
+import { filterCaption } from '../exportCalendar'
 import { isPhone } from '../media'
 import type { Assignment, PublicCalendar, UnavailableMember } from '../types'
 import AssignmentCalendar from './AssignmentCalendar'
@@ -72,8 +73,8 @@ export default function ScheduleCalendar({
 
   return (
     <div className="space-y-4">
-      {children}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="print:hidden">{children}</div>
+      <div className="flex flex-wrap items-center gap-3 print:hidden">
         <button
           type="button"
           className="btn-secondary mr-auto"
@@ -97,6 +98,12 @@ export default function ScheduleCalendar({
           ministries={form.ministries}
           options={options}
           unavailable={unavailable}
+          caption={filterCaption(
+            form.ministries,
+            form.events,
+            ministryId,
+            serviceId,
+          )}
         />
       ) : (
         !errors.length && <Loading />
